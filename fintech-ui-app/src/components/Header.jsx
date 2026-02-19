@@ -1,9 +1,16 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { getUserData } from '../services/apiService';
 
 const Header = ({ toggleSidebar, isCrisisMode, toggleCrisisMode }) => {
   const [user, setUser] = React.useState(null);
   const [loading, setLoading] = React.useState(true);
+  const [scopeOpen, setScopeOpen] = useState(false);
+  const [regionOpen, setRegionOpen] = useState(false);
+  const [selectedScope, setSelectedScope] = useState('All Transactions');
+  const [selectedRegion, setSelectedRegion] = useState('Global');
+
+  const scopeOptions = ['All Transactions', 'Cards', 'Wires', 'RTP', 'Crypto'];
+  const regionOptions = ['Global', 'North America', 'Europe', 'APAC'];
 
   React.useEffect(() => {
     const fetchUserData = async () => {
@@ -20,6 +27,28 @@ const Header = ({ toggleSidebar, isCrisisMode, toggleCrisisMode }) => {
     fetchUserData();
   }, []);
 
+  // Close dropdown when clicking outside
+  React.useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (!event.target.closest('.custom-dropdown')) {
+        setScopeOpen(false);
+        setRegionOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const handleScopeSelect = (option) => {
+    setSelectedScope(option);
+    setScopeOpen(false);
+  };
+
+  const handleRegionSelect = (option) => {
+    setSelectedRegion(option);
+    setRegionOpen(false);
+  };
+
   return (
     <header className="header">
       <div className="header-content">
@@ -31,19 +60,53 @@ const Header = ({ toggleSidebar, isCrisisMode, toggleCrisisMode }) => {
             ☰ Menu
           </button>
           <div className="scope-selector">
-            <select className="scope-dropdown">
-              <option>All Transactions</option>
-              <option>Cards</option>
-              <option>Wires</option>
-              <option>RTP</option>
-              <option>Crypto</option>
-            </select>
-            <select className="region-dropdown">
-              <option>Global</option>
-              <option>North America</option>
-              <option>Europe</option>
-              <option>APAC</option>
-            </select>
+            {/* Custom Scope Dropdown */}
+            <div className="custom-dropdown">
+              <button 
+                className="dropdown-trigger"
+                onClick={() => setScopeOpen(!scopeOpen)}
+              >
+                <span className="dropdown-text">{selectedScope}</span>
+                <span className="dropdown-arrow">▼</span>
+              </button>
+              {scopeOpen && (
+                <div className="dropdown-menu">
+                  {scopeOptions.map((option) => (
+                    <div
+                      key={option}
+                      className={`dropdown-item ${selectedScope === option ? 'active' : ''}`}
+                      onClick={() => handleScopeSelect(option)}
+                    >
+                      {option}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Custom Region Dropdown */}
+            <div className="custom-dropdown">
+              <button 
+                className="dropdown-trigger"
+                onClick={() => setRegionOpen(!regionOpen)}
+              >
+                <span className="dropdown-text">{selectedRegion}</span>
+                <span className="dropdown-arrow">▼</span>
+              </button>
+              {regionOpen && (
+                <div className="dropdown-menu">
+                  {regionOptions.map((option) => (
+                    <div
+                      key={option}
+                      className={`dropdown-item ${selectedRegion === option ? 'active' : ''}`}
+                      onClick={() => handleRegionSelect(option)}
+                    >
+                      {option}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
@@ -139,9 +202,13 @@ const Header = ({ toggleSidebar, isCrisisMode, toggleCrisisMode }) => {
           gap: 12px;
         }
 
-        .scope-dropdown,
-        .region-dropdown {
-          background: var(--bg-glass);
+        /* Custom Dropdown Styles */
+        .custom-dropdown {
+          position: relative;
+        }
+
+        .dropdown-trigger {
+          background: rgba(15, 23, 42, 0.95);
           border: 1px solid var(--border-glass);
           color: var(--text-primary);
           padding: 8px 12px;
@@ -150,13 +217,79 @@ const Header = ({ toggleSidebar, isCrisisMode, toggleCrisisMode }) => {
           cursor: pointer;
           backdrop-filter: blur(8px);
           -webkit-backdrop-filter: blur(8px);
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          transition: all 0.3s ease;
+          min-width: 160px;
+          justify-content: space-between;
         }
 
-        .scope-dropdown:focus,
-        .region-dropdown:focus {
+        .dropdown-trigger:hover {
+          background: var(--bg-glass-hover);
+          border-color: rgba(0, 242, 254, 0.4);
+        }
+
+        .dropdown-trigger:focus {
           outline: none;
           border-color: rgba(0, 242, 254, 0.4);
           box-shadow: 0 0 0 2px rgba(0, 242, 254, 0.1);
+        }
+
+        .dropdown-arrow {
+          font-size: 12px;
+          transition: transform 0.3s ease;
+        }
+
+        .custom-dropdown[aria-expanded="true"] .dropdown-arrow {
+          transform: rotate(180deg);
+        }
+
+        .dropdown-menu {
+          position: absolute;
+          top: 100%;
+          left: 0;
+          margin-top: 8px;
+          background: rgba(15, 23, 42, 0.95);
+          backdrop-filter: blur(16px);
+          -webkit-backdrop-filter: blur(16px);
+          border: 1px solid var(--border-glass);
+          border-radius: 8px;
+          min-width: 160px;
+          box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+          z-index: 1000;
+          animation: dropdownFadeIn 0.3s ease-out;
+        }
+
+        @keyframes dropdownFadeIn {
+          from {
+            opacity: 0;
+            transform: translateY(-10px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+
+        .dropdown-item {
+          padding: 10px 12px;
+          color: var(--text-primary);
+          cursor: pointer;
+          transition: all 0.2s ease;
+          font-size: 14px;
+        }
+
+        .dropdown-item:hover {
+          background: var(--bg-glass-hover);
+          border-left: 3px solid var(--accent-cyan);
+        }
+
+        .dropdown-item.active {
+          background: rgba(0, 242, 254, 0.1);
+          border-left: 3px solid var(--accent-cyan);
+          color: var(--accent-cyan);
+          font-weight: 500;
         }
 
         .header-center {
@@ -305,8 +438,16 @@ const Header = ({ toggleSidebar, isCrisisMode, toggleCrisisMode }) => {
             width: 100%;
           }
 
-          .scope-dropdown,
-          .region-dropdown {
+          .custom-dropdown {
+            width: 100%;
+          }
+
+          .dropdown-trigger {
+            width: 100%;
+            justify-content: space-between;
+          }
+
+          .dropdown-menu {
             width: 100%;
           }
         }

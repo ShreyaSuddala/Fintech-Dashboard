@@ -7,13 +7,13 @@ import Transactions from './pages/Transactions';
 import Accounts from './pages/Accounts';
 import Settings from './pages/Settings';
 import CommandCenter from './pages/CommandCenter';
-import Patterns from './pages/Patterns';
-import GeoView from './pages/GeoView';
 import TimelineReplay from './pages/TimelineReplay';
 import SpikesTrends from './pages/SpikesTrends';
 import Cases from './pages/Cases';
 import ModelsRules from './pages/ModelsRules';
 import AuditLog from './pages/AuditLog';
+import FraudPatterns from './pages/FraudPatterns';
+import SimpleGeoView from './pages/SimpleGeoView';
 
 function App() {
   return (
@@ -22,8 +22,8 @@ function App() {
         <Routes>
           <Route path="/" element={<CommandCenter />} />
           <Route path="/command-center" element={<CommandCenter />} />
-          <Route path="/patterns" element={<Patterns />} />
-          <Route path="/geo-view" element={<GeoView />} />
+          <Route path="/fraud-patterns" element={<FraudPatterns />} />
+          <Route path="/simple-geo-view" element={<SimpleGeoView />} />
           <Route path="/timeline" element={<TimelineReplay />} />
           <Route path="/spikes" element={<SpikesTrends />} />
           <Route path="/cases" element={<Cases />} />
