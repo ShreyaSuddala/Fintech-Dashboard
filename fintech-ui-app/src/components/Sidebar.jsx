@@ -3,9 +3,8 @@ import { NavLink } from 'react-router-dom';
 
 const Sidebar = ({ isOpen, toggleSidebar }) => {
   const menuItems = [
-    { icon: 'fas fa-compass', label: 'Command Center', path: '/' },
-    { icon: 'fas fa-brain', label: 'Patterns', path: '/patterns' },
-    { icon: 'fas fa-globe', label: 'Geo View', path: '/geo-view' },
+    { icon: 'fas fa-compass', label: 'Command Center', path: '/command-center' },
+    { icon: 'fas fa-project-diagram', label: 'Fraud Patterns', path: '/fraud-patterns' },
     { icon: 'fas fa-clock', label: 'Timeline Replay', path: '/timeline' },
     { icon: 'fas fa-chart-line', label: 'Spikes & Trends', path: '/spikes' },
     { icon: 'fas fa-folder', label: 'Cases', path: '/cases' },
@@ -91,7 +90,6 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
         </div>
       </div>
 
-      {/* Sidebar Styles - Black Glassy Theme */}
       <style jsx>{`
         .sidebar {
           position: fixed;
